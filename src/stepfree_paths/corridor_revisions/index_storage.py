@@ -25,6 +25,10 @@ CREATE TABLE IF NOT EXISTS issued (
   request TEXT PRIMARY KEY, principal TEXT NOT NULL, content TEXT NOT NULL,
   evaluated_head INTEGER NOT NULL, statement TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS trials (
+  receipt TEXT PRIMARY KEY, operation TEXT NOT NULL UNIQUE, content TEXT NOT NULL,
+  base INTEGER NOT NULL, releasable INTEGER NOT NULL, depends TEXT NOT NULL, report TEXT NOT NULL
+);
 INSERT OR IGNORE INTO releases VALUES (0, NULL, '{}');
 """
 
@@ -95,3 +99,27 @@ def load_leg_release(db, leg_number, leg_head_version):
         inverted[term][key] = frequency
     valid = {key: decode(blob) for key, blob in db.execute('SELECT object_key,data FROM latest_objects')}
     return AccessSegmentEdition(leg_number, leg_head_version, rules, access_segment_records, dict(inverted), valid, load_leg_policy(db, leg_head_version))
+
+
+def load_leg_records(db, leg_number):
+    rules = load_leg_policy(db, leg_number)
+    data = db.execute(CURRENT_KEYS + 'SELECT data FROM surviving ORDER BY object_key', (leg_number,))
+    return rules, tuple(decode(blob) for (blob,) in data)
+
+
+def lineage_releases(db, leg_number):
+    seen = set()
+    cursor = leg_number
+    while cursor is not None and cursor not in seen:
+        seen.add(cursor)
+        row = db.execute('SELECT base FROM releases WHERE release=?', (cursor,)).fetchone()
+        cursor = None if row is None else row[0]
+    return seen
+
+
+def touched_object_keys(db, releases):
+    if not releases:
+        return set()
+    marks = ','.join('?' for _ in releases)
+    rows = db.execute(f'SELECT DISTINCT object_key FROM revisions_by_key WHERE release IN ({marks})', tuple(sorted(releases)))
+    return {row[0] for row in rows}

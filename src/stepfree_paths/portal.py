@@ -2,6 +2,7 @@ from dataclasses import replace
 from pathlib import Path
 
 from .contracts import MobilityRouteNeed, decode
+from .corridor_revisions.itineraries import registered_itineraries
 from .corridor_revisions.service import AccessSegmentRegister
 from .waypoint_intake.service import parse_leg_query, review_navigate_dictionary
 from .walkway_graph.service import index_access_segment, retrieve_access_segments
@@ -48,3 +49,4 @@ class AccessSegmentDesk:
 
 def check_leg_publication(leg_rules):
     review_navigate_dictionary(leg_rules)
+    registered_itineraries(leg_rules)

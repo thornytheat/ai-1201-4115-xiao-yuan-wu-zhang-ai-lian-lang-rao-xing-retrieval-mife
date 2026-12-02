@@ -325,6 +325,16 @@
         "stepfree_paths-satellite"
       ],
       "recall_limit": 100,
+      "registered_itineraries": [
+        [
+          "gate",
+          "library"
+        ],
+        [
+          "south",
+          "library"
+        ]
+      ],
       "travel_mps": 0.9,
       "visit_duration": 300,
       "waypoint_aliases": {

@@ -12,13 +12,21 @@ class AccessSegmentAmendment:
     withdrawals: tuple[str, ...]
     revocations: tuple[str, ...]
     leg_rules: dict
+    trial: bool = False
+    receipt: str | None = None
 
     @classmethod
     def from_body(cls, leg_request_body):
         leg_request_body = object_value(leg_request_body, 'publication')
-        unknown = leg_request_body.keys() - {'base', 'operation_id', 'upsert', 'remove', 'ban', 'settings'}
+        unknown = leg_request_body.keys() - {'base', 'operation_id', 'upsert', 'remove', 'ban', 'settings', 'trial', 'receipt'}
         if unknown:
             raise Rejected('unknown-fields', 'unsupported publication fields: ' + ', '.join(sorted(unknown)))
+        trial = leg_request_body.get('trial', False)
+        if not isinstance(trial, bool):
+            raise Rejected('invalid-trial-flag', 'trial must be a boolean')
+        receipt = identifier(leg_request_body['receipt'], 'receipt') if 'receipt' in leg_request_body else None
+        if trial and receipt is not None:
+            raise Rejected('invalid-trial-flag', 'a trial cannot present a receipt')
         access_segment_records = leg_request_body.get('upsert', [])
         if not isinstance(access_segment_records, list) or len(access_segment_records) > 3000:
             raise Rejected('invalid-rows', 'upsert must be a list of at most 3000 records')
@@ -39,7 +47,7 @@ class AccessSegmentAmendment:
             if any(key.startswith('_') for key in access_segment):
                 raise Rejected('invalid-rows', 'internal row fields are reserved')
         return cls(integer(leg_request_body.get('base'), 'base'), identifier(leg_request_body.get('operation_id'), 'operation_id'),
-                   tuple(access_segment_records), withdrawn, banned, leg_rules)
+                   tuple(access_segment_records), withdrawn, banned, leg_rules, trial, receipt)
 
 
 def leg_fingerprint(value):

@@ -14,4 +14,6 @@
 
 持久化采用SQLite WAL 增量链和逐记录倒排变更。`base` 控制预期版本，`operation_id` 使写入可重试。`upsert` 写入完整行，`remove` 从目录中撤下，`ban` 是不可由回滚恢复的撤销。`settings` 是合并进版本配置的完整顶层字段集合。普通有效窗口统一使用左闭右开区间。`POST /api/rollbacks` 需要 `base`、`to` 与 `operation_id`，回滚生成新版本。
 
+`settings.registered_itineraries` 登记须复验的无障碍行程（每条二至五个途经点）。发布体带 `trial: true` 时为试算：系统对基线版本套用改版，用绕行检索复验登记行程，原能独立走通而改版后走不通的行程会使回执记为不可上线；试算只发回执不落库，回执记录 `depends`（试算用到的路段）。正式发布可携带 `receipt` 出示试算回执，系统在发布时判定回执是否仍可用：回执与改版内容不符（`receipt-mismatch`）、判定不可上线（`receipt-not-releasable`）、或试算用到的路段已被永久撤下（`receipt-revoked`）时拒绝；基线之后只有无关改动时回执直接可用（`accepted`）；否则按当前线上版本重新复验（`revalidated`），复验失败以 `itinerary-blocked` 拒绝并保留线上原版。持有可用回执的发布允许落在比 `base` 更新的线上版本之上。
+
 `GET /healthz` 返回就绪状态和版本。`GET /routes` 返回已启用接口。读取请求须用 `application/json`，变更通过环境变量配置的操作员凭据授权。成功为 200，校验错误包含 `error` 与 `message`，过期游标和状态冲突为 409。

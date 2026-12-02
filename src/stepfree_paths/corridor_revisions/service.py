@@ -1,6 +1,8 @@
 from ..contracts import Rejected, decode, encode, identifier, integer, object_value
 from .contracts import AccessSegmentAmendment, leg_fingerprint
-from .index_storage import ChainDB, update_access_segment_records, load_leg_release, load_leg_policy, latest_leg_release
+from .index_storage import (ChainDB, update_access_segment_records, load_leg_release, load_leg_policy, latest_leg_release,
+                            load_leg_records, lineage_releases, touched_object_keys)
+from .itineraries import candidate_records, verify_itineraries
 
 
 def replay_command(db, key, leg_payload):
@@ -27,6 +29,18 @@ def check_leg_base(db, leg_observed):
     return current_leg
 
 
+def blocked_message(verdict):
+    blocked = ', '.join('>'.join(waypoints) for waypoints in verdict.blocked)
+    return f'The amendment breaks registered accessible itineraries: {blocked}'
+
+
+def amendment_fingerprint(leg_request_body):
+    # A receipt certifies the amendment content itself; operation_id, trial and
+    # receipt belong to the application carrying it, not to what is certified.
+    content = {key: value for key, value in leg_request_body.items() if key not in ('operation_id', 'trial', 'receipt')}
+    return leg_fingerprint(['amendment', content])
+
+
 class AccessSegmentRegister:
     def __init__(self, path, leg_tokenizer, *, retire_access_segment_withdrawals=False, validate=None):
         self.chain = ChainDB(path)
@@ -46,24 +60,97 @@ class AccessSegmentRegister:
 
     def publish(self, leg_request_body):
         leg_entry = AccessSegmentAmendment.from_body(leg_request_body)
-        command = leg_fingerprint(['append-delta', leg_request_body])
+        canonical = {key: value for key, value in leg_request_body.items() if key not in ('trial', 'receipt')}
+        command = leg_fingerprint(['append-delta', canonical])
+        amendment = amendment_fingerprint(leg_request_body)
+        if leg_entry.trial:
+            return self.trial(leg_entry, amendment)
         with self.chain.open_leg_transaction(append=True) as store:
             replayed = replay_command(store, leg_entry.operation_id, command)
             if replayed is not None:
                 return replayed
-            current_leg = check_leg_base(store, leg_entry.leg_version)
-            for entity in leg_entry.upserts:
-                if store.execute('SELECT blocked_at FROM blocked_objects WHERE object_key=?', (entity['id'],)).fetchone():
-                    raise Rejected('record-revoked', 'The identifier was permanently withdrawn', 409)
+            current_leg = latest_leg_release(store)
+            receipt_fields = {}
+            if leg_entry.receipt is None:
+                check_leg_base(store, leg_entry.leg_version)
+                revalidate = True
+            else:
+                revalidate = self.judge_receipt(store, leg_entry.receipt, amendment, current_leg)
+                receipt_fields = {'receipt': leg_entry.receipt, 'receipt_status': 'revalidated' if revalidate else 'accepted'}
+            self.check_upserts_allowed(store, leg_entry.upserts)
             effective = load_leg_policy(store, current_leg) | leg_entry.leg_rules
             if self.validate is not None:
                 self.validate(effective)
+            if revalidate:
+                verdict = self.verify_with_amendment(store, current_leg, leg_entry, effective)
+                if verdict.blocked:
+                    raise Rejected('itinerary-blocked', blocked_message(verdict), 409)
             removed = leg_entry.withdrawals + leg_entry.revocations
             leg_blocked = removed if self.permanent else leg_entry.revocations
-            metrics = {'upserted': len(leg_entry.upserts), 'withdrawn': len(leg_entry.withdrawals), 'retired': len(leg_blocked)}
+            metrics = {'upserted': len(leg_entry.upserts), 'withdrawn': len(leg_entry.withdrawals), 'retired': len(leg_blocked)} | receipt_fields
             leg_record = branch_leg_release(store, current_leg, current_leg, command, leg_entry.operation_id, metrics, effective)
             update_access_segment_records(store, leg_record['revision'], leg_entry.upserts, removed, leg_blocked, self.compile_terms)
             return leg_record
+
+    def trial(self, leg_entry, amendment):
+        with self.chain.open_leg_transaction(append=True) as store:
+            former = store.execute('SELECT content,report FROM trials WHERE operation=?', (leg_entry.operation_id,)).fetchone()
+            if former is not None:
+                if former[0] != amendment:
+                    raise Rejected('operation-id-in-use', 'The publication token cannot be reused for another command', 409)
+                return decode(former[1])
+            current_leg = check_leg_base(store, leg_entry.leg_version)
+            self.check_upserts_allowed(store, leg_entry.upserts)
+            effective = load_leg_policy(store, current_leg) | leg_entry.leg_rules
+            if self.validate is not None:
+                self.validate(effective)
+            verdict = self.verify_with_amendment(store, current_leg, leg_entry, effective)
+            receipt_id = leg_fingerprint(['trial-receipt', leg_entry.operation_id])
+            report = {'receipt': receipt_id, 'operation_id': leg_entry.operation_id, 'base': current_leg,
+                      'releasable': not verdict.blocked, 'itineraries_checked': verdict.checked,
+                      'blocked_itineraries': ['>'.join(waypoints) for waypoints in verdict.blocked],
+                      'depends': list(verdict.depends)}
+            store.execute('INSERT INTO trials VALUES (?,?,?,?,?,?,?)',
+                          (receipt_id, leg_entry.operation_id, amendment, current_leg, int(not verdict.blocked),
+                           encode(list(verdict.depends)), encode(report)))
+            return report
+
+    @staticmethod
+    def check_upserts_allowed(store, upserts):
+        for entity in upserts:
+            if store.execute('SELECT blocked_at FROM blocked_objects WHERE object_key=?', (entity['id'],)).fetchone():
+                raise Rejected('record-revoked', 'The identifier was permanently withdrawn', 409)
+
+    def verify_with_amendment(self, store, current_leg, leg_entry, effective):
+        before_rules, before_records = load_leg_records(store, current_leg)
+        removed = set(leg_entry.withdrawals) | set(leg_entry.revocations)
+        after_records = candidate_records(before_records, leg_entry.upserts, removed)
+        return verify_itineraries(before_records, before_rules, after_records, effective)
+
+    def judge_receipt(self, store, receipt_id, amendment, current_leg):
+        row = store.execute('SELECT content,base,releasable,depends FROM trials WHERE receipt=?', (receipt_id,)).fetchone()
+        if row is None:
+            raise Rejected('unknown-receipt', 'No trial matches the presented receipt', 404)
+        content, base, releasable, depends_blob = row
+        if content != amendment:
+            raise Rejected('receipt-mismatch', 'The receipt was issued for a different amendment', 409)
+        if not releasable:
+            raise Rejected('receipt-not-releasable', 'The trial verdict does not allow release', 409)
+        depends = set(decode(depends_blob))
+        if depends:
+            marks = ','.join('?' for _ in depends)
+            banned = store.execute(f'SELECT object_key FROM blocked_objects WHERE object_key IN ({marks}) LIMIT 1', tuple(depends)).fetchone()
+            if banned is not None:
+                raise Rejected('receipt-revoked', 'A segment used by the trial was permanently withdrawn', 409)
+        if base == current_leg:
+            return False
+        lineage = lineage_releases(store, current_leg)
+        if base not in lineage:
+            return True
+        if load_leg_policy(store, base) != load_leg_policy(store, current_leg):
+            return True
+        touched = touched_object_keys(store, {release for release in lineage if release > base})
+        return bool(depends & touched)
 
     def rollback(self, leg_request_body):
         transfer = object_value(leg_request_body, 'rollback')

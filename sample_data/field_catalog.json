@@ -1,0 +1,626 @@
+{
+  "demo_roles": [
+    "public"
+  ],
+  "expected": {
+    "degraded": "contact-campus-access",
+    "normal": "detour-found",
+    "recovered": "detour-found"
+  },
+  "incident": {
+    "base": 1,
+    "operation_id": "feed-incident",
+    "remove": [],
+    "upsert": [
+      {
+        "access_segment_facets": [
+          "gate > library",
+          "accessible",
+          "walk-up"
+        ],
+        "access_segment_group": "central-series",
+        "access_segment_live_from": 1796013600,
+        "access_segment_live_until": 1796121600,
+        "access_segment_publisher": "operations",
+        "access_segment_terms": [
+          "gate > library",
+          "east gate"
+        ],
+        "area": "main",
+        "blackouts": [
+          [
+            1796099995,
+            1796100320
+          ]
+        ],
+        "clear_cm": 120,
+        "crossing_lux": 80.0,
+        "default_walk_m": 145,
+        "distance": 45,
+        "end": "arcade",
+        "facility_sector": "field-log",
+        "id": "ramp-east",
+        "location": [
+          125,
+          35
+        ],
+        "orientation_audited": true,
+        "plan_detour_batch": "readings-1",
+        "plan_detour_updated_at": 1796099930,
+        "ramp_surface": "stepfree_paths-office",
+        "segment_name": "Gate > Library · 东门长坡道",
+        "segment_state": "open",
+        "signal_delay_seconds": 34.0,
+        "slope_grade_pct": 5.0,
+        "slope_pct": 3.5,
+        "stairs": false,
+        "start": "gate",
+        "surface_width_cm": 145.0,
+        "two_way": true,
+        "windows": [
+          [
+            1796096400,
+            1796107200
+          ],
+          [
+            1796107500,
+            1796110800
+          ]
+        ]
+      },
+      {
+        "access_segment_facets": [
+          "gate > library",
+          "accessible",
+          "walk-up"
+        ],
+        "access_segment_group": "central-series",
+        "access_segment_live_from": 1796013600,
+        "access_segment_live_until": 1796121600,
+        "access_segment_publisher": "operations",
+        "access_segment_terms": [
+          "gate > library",
+          "east gate"
+        ],
+        "area": "main",
+        "blackouts": [
+          [
+            1796099995,
+            1796100320
+          ]
+        ],
+        "clear_cm": 120,
+        "crossing_lux": 86.0,
+        "default_walk_m": 255,
+        "distance": 60,
+        "end": "library",
+        "facility_sector": "publisher-register",
+        "id": "colonnade",
+        "location": [
+          195,
+          65
+        ],
+        "orientation_audited": true,
+        "plan_detour_batch": "readings-1",
+        "plan_detour_updated_at": 1796099890,
+        "ramp_surface": "stepfree_paths-satellite",
+        "segment_name": "Gate > Library · 图书馆回廊",
+        "segment_state": "open",
+        "signal_delay_seconds": 47.3,
+        "slope_grade_pct": 6.25,
+        "slope_pct": 3.5,
+        "stairs": false,
+        "start": "arcade",
+        "surface_width_cm": 157.75,
+        "two_way": true,
+        "windows": [
+          [
+            1796096400,
+            1796107200
+          ],
+          [
+            1796107500,
+            1796110800
+          ]
+        ]
+      },
+      {
+        "access_segment_facets": [
+          "gate > library",
+          "accessible",
+          "walk-up"
+        ],
+        "access_segment_group": "ramp-west",
+        "access_segment_live_from": 1796013600,
+        "access_segment_live_until": 1796121600,
+        "access_segment_publisher": "operations",
+        "access_segment_terms": [
+          "gate > library",
+          "east gate"
+        ],
+        "area": "main",
+        "blackouts": [
+          [
+            1796099995,
+            1796100320
+          ]
+        ],
+        "clear_cm": 120,
+        "crossing_lux": 92.0,
+        "default_walk_m": 365,
+        "distance": 175,
+        "end": "library",
+        "facility_sector": "field-log",
+        "id": "ramp-west",
+        "location": [
+          265,
+          95
+        ],
+        "orientation_audited": true,
+        "plan_detour_batch": "readings-2",
+        "plan_detour_updated_at": 1796099850,
+        "ramp_surface": "stepfree_paths-office",
+        "segment_name": "Gate > Library · 西门缓冲坡",
+        "segment_state": "open",
+        "signal_delay_seconds": 60.6,
+        "slope_grade_pct": 7.5,
+        "slope_pct": 3.5,
+        "stairs": false,
+        "start": "gate",
+        "surface_width_cm": 170.5,
+        "two_way": true,
+        "windows": [
+          [
+            1796096400,
+            1796107200
+          ],
+          [
+            1796107500,
+            1796110800
+          ]
+        ]
+      },
+      {
+        "access_segment_facets": [
+          "gate > library",
+          "accessible",
+          "walk-up"
+        ],
+        "access_segment_group": "south-gate",
+        "access_segment_live_from": 1796013600,
+        "access_segment_live_until": 1796121600,
+        "access_segment_publisher": "operations",
+        "access_segment_terms": [
+          "gate > library",
+          "east gate"
+        ],
+        "area": "south",
+        "blackouts": [
+          [
+            1796099995,
+            1796100320
+          ]
+        ],
+        "clear_cm": 120,
+        "crossing_lux": 98.0,
+        "default_walk_m": 475,
+        "distance": 210,
+        "end": "library",
+        "facility_sector": "publisher-register",
+        "id": "south-gate",
+        "location": [
+          335,
+          125
+        ],
+        "orientation_audited": true,
+        "plan_detour_batch": "readings-2",
+        "plan_detour_updated_at": 1796099810,
+        "ramp_surface": "stepfree_paths-satellite",
+        "segment_name": "Gate > Library · 南区入口",
+        "segment_state": "open",
+        "signal_delay_seconds": 73.9,
+        "slope_grade_pct": 8.75,
+        "slope_pct": 3.5,
+        "stairs": false,
+        "start": "south",
+        "surface_width_cm": 183.25,
+        "two_way": false,
+        "windows": [
+          [
+            1796096400,
+            1796107200
+          ],
+          [
+            1796107500,
+            1796110800
+          ]
+        ]
+      },
+      {
+        "access_segment_facets": [
+          "gate > library",
+          "accessible",
+          "walk-up"
+        ],
+        "access_segment_group": "stairs-main",
+        "access_segment_live_from": 1796013600,
+        "access_segment_live_until": 1796121600,
+        "access_segment_publisher": "operations",
+        "access_segment_terms": [
+          "gate > library",
+          "east gate"
+        ],
+        "area": "main",
+        "blackouts": [
+          [
+            1796099995,
+            1796100320
+          ]
+        ],
+        "clear_cm": 120,
+        "crossing_lux": 104.0,
+        "default_walk_m": 585,
+        "distance": 15,
+        "end": "library",
+        "facility_sector": "field-log",
+        "id": "stairs-main",
+        "location": [
+          405,
+          155
+        ],
+        "orientation_audited": true,
+        "plan_detour_batch": "readings-3",
+        "plan_detour_updated_at": 1796099770,
+        "ramp_surface": "stepfree_paths-office",
+        "segment_name": "Gate > Library · 台阶直达段",
+        "segment_state": "open",
+        "signal_delay_seconds": 87.2,
+        "slope_grade_pct": 10.0,
+        "slope_pct": 3.5,
+        "stairs": true,
+        "start": "gate",
+        "surface_width_cm": 196.0,
+        "two_way": true,
+        "windows": [
+          [
+            1796096400,
+            1796107200
+          ],
+          [
+            1796107500,
+            1796110800
+          ]
+        ]
+      }
+    ]
+  },
+  "initial": {
+    "base": 0,
+    "operation_id": "initial-catalog",
+    "settings": {
+      "campus_coverage": [
+        "main",
+        "south"
+      ],
+      "campus_default": "main",
+      "maximum_slope_pct": 7,
+      "minimum_coverage": 0.5,
+      "mobility_route_need_aliases": {
+        "east gate": "gate > library",
+        "library access": "gate > library",
+        "reading hall": "gate > library"
+      },
+      "navigate_handoff_directory": {
+        "default": {
+          "action": "Review the held records before proceeding.",
+          "team": "Campus Accessibility"
+        }
+      },
+      "plan_detour_sources": [
+        "field-log",
+        "publisher-register"
+      ],
+      "plan_detour_stations": [
+        "stepfree_paths-office",
+        "stepfree_paths-satellite"
+      ],
+      "recall_limit": 100,
+      "travel_mps": 0.9,
+      "visit_duration": 300,
+      "waypoint_aliases": {
+        "east-gate": "gate",
+        "reading-hall": "library"
+      }
+    },
+    "upsert": [
+      {
+        "access_segment_facets": [
+          "gate > library",
+          "accessible",
+          "walk-up"
+        ],
+        "access_segment_group": "central-series",
+        "access_segment_live_from": 1796013600,
+        "access_segment_live_until": 1796121600,
+        "access_segment_publisher": "operations",
+        "access_segment_terms": [
+          "gate > library",
+          "east gate"
+        ],
+        "area": "main",
+        "blackouts": [
+          [
+            1796105100,
+            1796105400
+          ]
+        ],
+        "clear_cm": 120,
+        "crossing_lux": 80.0,
+        "default_walk_m": 145,
+        "distance": 45,
+        "end": "arcade",
+        "facility_sector": "field-log",
+        "id": "ramp-east",
+        "location": [
+          125,
+          35
+        ],
+        "orientation_audited": true,
+        "plan_detour_batch": "readings-1",
+        "plan_detour_updated_at": 1796099930,
+        "ramp_surface": "stepfree_paths-office",
+        "segment_name": "Gate > Library · 东门长坡道",
+        "segment_state": "open",
+        "signal_delay_seconds": 34.0,
+        "slope_grade_pct": 5.0,
+        "slope_pct": 3.5,
+        "stairs": false,
+        "start": "gate",
+        "surface_width_cm": 145.0,
+        "two_way": true,
+        "windows": [
+          [
+            1796096400,
+            1796107200
+          ],
+          [
+            1796107500,
+            1796110800
+          ]
+        ]
+      },
+      {
+        "access_segment_facets": [
+          "gate > library",
+          "accessible",
+          "walk-up"
+        ],
+        "access_segment_group": "central-series",
+        "access_segment_live_from": 1796013600,
+        "access_segment_live_until": 1796121600,
+        "access_segment_publisher": "operations",
+        "access_segment_terms": [
+          "gate > library",
+          "east gate"
+        ],
+        "area": "main",
+        "blackouts": [
+          [
+            1796105100,
+            1796105400
+          ]
+        ],
+        "clear_cm": 120,
+        "crossing_lux": 86.0,
+        "default_walk_m": 255,
+        "distance": 60,
+        "end": "library",
+        "facility_sector": "publisher-register",
+        "id": "colonnade",
+        "location": [
+          195,
+          65
+        ],
+        "orientation_audited": true,
+        "plan_detour_batch": "readings-1",
+        "plan_detour_updated_at": 1796099890,
+        "ramp_surface": "stepfree_paths-satellite",
+        "segment_name": "Gate > Library · 图书馆回廊",
+        "segment_state": "open",
+        "signal_delay_seconds": 47.3,
+        "slope_grade_pct": 6.25,
+        "slope_pct": 3.5,
+        "stairs": false,
+        "start": "arcade",
+        "surface_width_cm": 157.75,
+        "two_way": true,
+        "windows": [
+          [
+            1796096400,
+            1796107200
+          ],
+          [
+            1796107500,
+            1796110800
+          ]
+        ]
+      },
+      {
+        "access_segment_facets": [
+          "gate > library",
+          "accessible",
+          "walk-up"
+        ],
+        "access_segment_group": "ramp-west",
+        "access_segment_live_from": 1796013600,
+        "access_segment_live_until": 1796121600,
+        "access_segment_publisher": "operations",
+        "access_segment_terms": [
+          "gate > library",
+          "east gate"
+        ],
+        "area": "main",
+        "blackouts": [
+          [
+            1796105100,
+            1796105400
+          ]
+        ],
+        "clear_cm": 120,
+        "crossing_lux": 92.0,
+        "default_walk_m": 365,
+        "distance": 175,
+        "end": "library",
+        "facility_sector": "field-log",
+        "id": "ramp-west",
+        "location": [
+          265,
+          95
+        ],
+        "orientation_audited": true,
+        "plan_detour_batch": "readings-2",
+        "plan_detour_updated_at": 1796099850,
+        "ramp_surface": "stepfree_paths-office",
+        "segment_name": "Gate > Library · 西门缓冲坡",
+        "segment_state": "open",
+        "signal_delay_seconds": 60.6,
+        "slope_grade_pct": 7.5,
+        "slope_pct": 3.5,
+        "stairs": false,
+        "start": "gate",
+        "surface_width_cm": 170.5,
+        "two_way": true,
+        "windows": [
+          [
+            1796096400,
+            1796107200
+          ],
+          [
+            1796107500,
+            1796110800
+          ]
+        ]
+      },
+      {
+        "access_segment_facets": [
+          "gate > library",
+          "accessible",
+          "walk-up"
+        ],
+        "access_segment_group": "south-gate",
+        "access_segment_live_from": 1796013600,
+        "access_segment_live_until": 1796121600,
+        "access_segment_publisher": "operations",
+        "access_segment_terms": [
+          "gate > library",
+          "east gate"
+        ],
+        "area": "south",
+        "blackouts": [
+          [
+            1796105100,
+            1796105400
+          ]
+        ],
+        "clear_cm": 120,
+        "crossing_lux": 98.0,
+        "default_walk_m": 475,
+        "distance": 210,
+        "end": "library",
+        "facility_sector": "publisher-register",
+        "id": "south-gate",
+        "location": [
+          335,
+          125
+        ],
+        "orientation_audited": true,
+        "plan_detour_batch": "readings-2",
+        "plan_detour_updated_at": 1796099810,
+        "ramp_surface": "stepfree_paths-satellite",
+        "segment_name": "Gate > Library · 南区入口",
+        "segment_state": "open",
+        "signal_delay_seconds": 73.9,
+        "slope_grade_pct": 8.75,
+        "slope_pct": 3.5,
+        "stairs": false,
+        "start": "south",
+        "surface_width_cm": 183.25,
+        "two_way": false,
+        "windows": [
+          [
+            1796096400,
+            1796107200
+          ],
+          [
+            1796107500,
+            1796110800
+          ]
+        ]
+      },
+      {
+        "access_segment_facets": [
+          "gate > library",
+          "accessible",
+          "walk-up"
+        ],
+        "access_segment_group": "stairs-main",
+        "access_segment_live_from": 1796013600,
+        "access_segment_live_until": 1796121600,
+        "access_segment_publisher": "operations",
+        "access_segment_terms": [
+          "gate > library",
+          "east gate"
+        ],
+        "area": "main",
+        "blackouts": [
+          [
+            1796105100,
+            1796105400
+          ]
+        ],
+        "clear_cm": 120,
+        "crossing_lux": 104.0,
+        "default_walk_m": 585,
+        "distance": 15,
+        "end": "library",
+        "facility_sector": "field-log",
+        "id": "stairs-main",
+        "location": [
+          405,
+          155
+        ],
+        "orientation_audited": true,
+        "plan_detour_batch": "readings-3",
+        "plan_detour_updated_at": 1796099770,
+        "ramp_surface": "stepfree_paths-office",
+        "segment_name": "Gate > Library · 台阶直达段",
+        "segment_state": "open",
+        "signal_delay_seconds": 87.2,
+        "slope_grade_pct": 10.0,
+        "slope_pct": 3.5,
+        "stairs": true,
+        "start": "gate",
+        "surface_width_cm": 196.0,
+        "two_way": true,
+        "windows": [
+          [
+            1796096400,
+            1796107200
+          ],
+          [
+            1796107500,
+            1796110800
+          ]
+        ]
+      }
+    ]
+  },
+  "request": {
+    "at": 1796100000,
+    "limit": 6,
+    "options": {
+      "campus": "main"
+    },
+    "query": "gate > library"
+  }
+}
